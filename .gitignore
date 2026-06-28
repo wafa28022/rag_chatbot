@@ -1,0 +1,8 @@
+.env
+envi/
+__pycache__/
+*.pyc
+chroma_db/
+.ipynb_checkpoints/
+*.csv
+data/
