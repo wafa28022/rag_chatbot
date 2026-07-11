@@ -1,12 +1,13 @@
-import streamlit as st
-
 import sys
 from pathlib import Path
+
+import streamlit as st
+
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT))
 
-from src.llm import ask_llm
+from src.chat_service import ChatService
 
 st.set_page_config(
     page_title="AI Document Assistant",
@@ -15,10 +16,45 @@ st.set_page_config(
 
 st.title("🤖 AI Document Assistant")
 
-question = st.text_input("Pose une question :")
+chat_service = ChatService()
+if "messages" not in st.session_state:
+    st.session_state["messages"] = []
 
-if st.button("Envoyer") and question:
-    answer = ask_llm(question)
+for message in st.session_state["messages"]:
 
-    st.markdown("### Réponse")
-    st.write(answer)
+    with st.chat_message(message["role"]):
+
+        st.markdown(message["content"])
+        
+        
+        
+        
+question = st.chat_input("Pose une question")
+
+if question:
+
+    # Ajouter le message utilisateur
+    st.session_state["messages"].append(
+        {
+            "role": "user",
+            "content": question
+        }
+    )
+
+    # Générer la réponse
+    with st.spinner("🤖 Thinking..."):
+        answer = chat_service.generate_response(
+            st.session_state["messages"]
+        )
+
+    # Ajouter la réponse
+    st.session_state["messages"].append(
+        {
+            "role": "assistant",
+            "content": answer
+        }
+    )
+
+    # Relancer Streamlit pour afficher immédiatement les nouveaux messages
+    st.rerun()
+    
